@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F4F6F1">
+<title>Estudia 2º ESO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#F4F6F1; --papel-alto:#FCFDFA; --tinta:#1A2330; --tinta-suave:#616E7E;
+  --linea:#CFD9E2; --linea-fuerte:#B4C3D1; --fluor:#FFE95C;
+  --mates:#1F5FBF; --lengua:#C43A2E; --ingles:#12806A; --fyq:#7A3FA6;
+  --bien:#12806A; --mal:#C43A2E; --sello:#C43A2E; --r:14px;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Instrument Sans',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--body);color:var(--tinta);background-color:var(--papel);
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:22px 22px;min-height:100dvh;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+#app{max-width:520px;margin:0 auto;padding:0 16px 130px;min-height:100dvh}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px;padding:18px 0 14px;position:sticky;top:0;
+  background:linear-gradient(var(--papel) 78%,rgba(244,246,241,0));z-index:20}
+.volver{width:42px;height:42px;flex:0 0 42px;border:1.5px solid var(--linea-fuerte);border-radius:50%;
+  background:var(--papel-alto);display:grid;place-items:center;font-size:19px;line-height:1}
+.top h1{font-family:var(--display);font-size:20px;font-weight:800;margin:0;letter-spacing:-.02em;flex:1;line-height:1.15}
+.top .sub{font-size:12.5px;color:var(--tinta-suave);margin:3px 0 0;font-weight:500}
+
+.rotulo{font-family:var(--display);font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.035em;margin:8px 0 4px}
+.rotulo em{font-style:normal;position:relative;z-index:1}
+.rotulo em::after{content:"";position:absolute;left:-3px;right:-3px;bottom:1px;height:12px;background:var(--fluor);z-index:-1;transform:rotate(-1.1deg)}
+.entradilla{color:var(--tinta-suave);font-size:14.5px;margin:8px 0 20px;line-height:1.5}
+
+/* tira de racha y sellos */
+.tira{display:flex;gap:9px;margin:0 0 20px}
+.tira button{flex:1;background:var(--papel-alto);border:1.5px solid var(--linea-fuerte);border-radius:11px;padding:11px 12px;text-align:left}
+.tira .n{font-family:var(--display);font-size:22px;font-weight:800;line-height:1}
+.tira .t{font-size:11.5px;color:var(--tinta-suave);margin-top:2px}
+
+.sep{display:block;width:100%;text-align:left;background:var(--papel-alto);border:1.5px solid var(--linea-fuerte);
+  border-left:9px solid var(--c);border-radius:4px var(--r) var(--r) 4px;padding:15px 16px;margin-bottom:11px;box-shadow:0 1px 0 var(--linea-fuerte)}
+.sep-fila{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sep-nom{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em}
+.sep-pct{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--c)}
+.sep-meta{font-size:12.5px;color:var(--tinta-suave);margin-top:3px}
+.barra{height:7px;background:#E6EBE4;border-radius:4px;margin-top:11px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .5s ease}
+
+.tema{display:block;width:100%;text-align:left;background:var(--papel-alto);border:1.5px solid var(--linea-fuerte);border-radius:var(--r);padding:14px 15px;margin-bottom:10px}
+.tema-fila{display:flex;align-items:center;gap:11px}
+.punto{width:11px;height:11px;flex:0 0 11px;border-radius:50%;border:2px solid var(--c);background:transparent}
+.punto.hecho{background:var(--c)}
+.tema-tit{font-weight:600;font-size:15.5px;flex:1;line-height:1.3}
+.tema-nota{font-family:var(--mono);font-size:11.5px;color:var(--tinta-suave);white-space:nowrap}
+
+/* mapa del recorrido */
+.paso{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--papel-alto);
+  border:1.5px solid var(--linea-fuerte);border-radius:12px;padding:13px 14px;margin-bottom:8px}
+.paso[disabled]{opacity:.45}
+.paso.actual{border-color:var(--tinta);border-width:2px;box-shadow:0 2px 0 var(--linea-fuerte)}
+.paso .num{width:27px;height:27px;flex:0 0 27px;border-radius:50%;border:1.5px solid var(--linea-fuerte);
+  display:grid;place-items:center;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--tinta-suave)}
+.paso .num.ok{background:var(--c);border-color:var(--c);color:#fff}
+.paso .tx{flex:1;font-weight:600;font-size:15px;line-height:1.25}
+.paso .tx small{display:block;font-weight:400;font-size:12px;color:var(--tinta-suave);margin-top:2px}
+.paso .marca2{font-family:var(--mono);font-size:11.5px;color:var(--tinta-suave)}
+.divisor{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tinta-suave);margin:20px 0 9px;display:flex;align-items:center;gap:9px}
+.divisor::after{content:"";flex:1;height:1px;background:var(--linea-fuerte)}
+
+.carta{background:var(--papel-alto);border:1.5px solid var(--linea-fuerte);border-radius:var(--r);padding:17px 17px 19px;border-top:5px solid var(--c)}
+.etiqueta{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:8px}
+.carta h3{font-family:var(--display);font-size:20px;font-weight:700;margin:0 0 11px;letter-spacing:-.02em;line-height:1.2}
+.cuerpo{font-size:15.5px;line-height:1.65;white-space:pre-wrap}
+.cuerpo code{font-family:var(--mono);font-size:.9em;background:#EDF1EB;border:1px solid var(--linea);padding:1px 5px;border-radius:5px;white-space:nowrap}
+.cuerpo strong{font-weight:600}
+
+.enunciado{font-size:17.5px;line-height:1.5;font-weight:500;margin:4px 0 18px}
+.opcion{display:block;width:100%;text-align:left;background:var(--papel-alto);border:1.5px solid var(--linea-fuerte);
+  border-radius:11px;padding:14px 15px;margin-bottom:9px;font-size:15.5px;line-height:1.35;min-height:50px}
+.opcion.ok{border-color:var(--bien);background:#E8F5F0;box-shadow:inset 3px 0 0 var(--bien)}
+.opcion.ko{border-color:var(--mal);background:#FBECEA;box-shadow:inset 3px 0 0 var(--mal)}
+input.resp{width:100%;padding:14px 15px;font-size:17px;font-family:var(--mono);background:var(--papel-alto);
+  border:1.5px solid var(--linea-fuerte);border-radius:11px;color:var(--tinta)}
+.feedback{margin-top:15px;padding:14px 15px;border-radius:11px;font-size:14.5px;line-height:1.55;border:1.5px solid}
+.feedback.bien{border-color:var(--bien);background:#E8F5F0}
+.feedback.mal{border-color:var(--mal);background:#FBECEA}
+.feedback b{font-family:var(--display);display:block;margin-bottom:4px;font-size:15px}
+.reintento{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sello);margin-bottom:8px}
+
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(244,246,241,0),var(--papel) 34%)}
+.pie-in{max-width:520px;margin:0 auto;display:flex;gap:9px;align-items:center}
+.btn{flex:1;padding:15px;border-radius:12px;background:var(--tinta);color:var(--papel-alto);font-weight:600;font-size:16px;text-align:center;min-height:52px}
+.btn.hueco{background:var(--papel-alto);color:var(--tinta);border:1.5px solid var(--linea-fuerte);flex:0 0 60px}
+.btn[disabled]{opacity:.35}
+.contador{font-family:var(--mono);font-size:12px;color:var(--tinta-suave);text-align:center;margin-bottom:9px}
+
+.marca{font-family:var(--display);font-size:60px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:22px 0 2px}
+.marca span{font-size:26px;color:var(--tinta-suave)}
+.puntos{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 22px}
+.puntos i{width:13px;height:13px;border-radius:50%;background:var(--bien)}
+.puntos i.no{background:var(--mal)}
+.aviso{font-size:14px;color:var(--tinta-suave);line-height:1.6;background:var(--papel-alto);border:1.5px dashed var(--linea-fuerte);border-radius:var(--r);padding:14px 15px}
+
+/* sellos */
+.premio{text-align:center;padding:30px 0 10px}
+.sello{display:inline-block;border:4px double var(--sello);color:var(--sello);border-radius:10px;
+  padding:14px 26px;transform:rotate(-7deg);font-family:var(--display);font-weight:800;
+  font-size:27px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;background:rgba(255,255,255,.5)}
+.sello small{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;margin-top:6px;text-transform:uppercase}
+@keyframes sellar{0%{transform:rotate(-7deg) scale(2.4);opacity:0}60%{transform:rotate(-7deg) scale(.94);opacity:1}100%{transform:rotate(-7deg) scale(1)}}
+.premio .sello{animation:sellar .45s cubic-bezier(.2,.9,.3,1.2) both}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.mini{border:2.5px double var(--sello);color:var(--sello);border-radius:9px;padding:11px 8px;text-align:center;
+  font-family:var(--display);font-weight:800;font-size:14px;text-transform:uppercase;transform:rotate(-3deg);background:var(--papel-alto)}
+.mini small{display:block;font-family:var(--mono);font-size:9.5px;font-weight:400;letter-spacing:.08em;color:var(--tinta-suave);margin-top:4px;text-transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="pie" id="pie"></div>
+
+<script src="contenido.js"></script>
+<script>
+(function(){
+"use strict";
+
+const COLOR = {mates:"var(--mates)",lengua:"var(--lengua)",ingles:"var(--ingles)",fyq:"var(--fyq)"};
+const ETIQ  = {concepto:"La idea",regla:"La regla",ejemplo:"Resuelto",truco:"Truco"};
+const CLAVE = "e2eso_v2";
+const CADA_N = 5;                     // sello de constancia cada N preguntas
+const PRUEBA_CADA = 5;                // prueba relámpago cada N preguntas de práctica
+const PRUEBA_N = 3;                   // cuántas preguntas tiene la prueba
+
+const app = document.getElementById("app");
+const pie = document.getElementById("pie");
+
+let P = {temas:{}, sellos:[], contador:0, racha:{dia:null, dias:0}};
+let V = {};
+
+/* ================= almacenamiento ================= */
+function cargar(){
+  try{
+    const g = JSON.parse(localStorage.getItem(CLAVE));
+    if(g) P = Object.assign(P, g);
+  }catch(e){}
+  if(!P.temas) P.temas = {};
+  if(!P.sellos) P.sellos = [];
+  if(!P.racha) P.racha = {dia:null, dias:0};
+  marcarRacha();
+}
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(P)); }catch(e){} }
+
+function hoy(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function marcarRacha(){
+  const h = hoy();
+  if(P.racha.dia === h) return;
+  const ayer = new Date(Date.now() - 86400000);
+  const a = ayer.getFullYear()+"-"+(ayer.getMonth()+1)+"-"+ayer.getDate();
+  P.racha.dias = (P.racha.dia === a) ? P.racha.dias + 1 : 1;
+  P.racha.dia = h;
+  guardar();
+}
+function reg(id){
+  if(!P.temas[id]) P.temas[id] = {teoria:{}, tests:{}, examenes:{}, fallos:{}};
+  const r = P.temas[id];
+  r.teoria = r.teoria || {}; r.tests = r.tests || {};
+  r.examenes = r.examenes || {}; r.fallos = r.fallos || {};
+  r.vistas = r.vistas || {}; r.pruebas = r.pruebas || [];
+  return r;
+}
+
+/* ================= utilidades ================= */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function formato(s){
+  return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+}
+function normaliza(s){
+  return String(s).toLowerCase().trim().replace(/\s+/g," ").replace(/[.,;!?¡¿]+$/,"")
+    .replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i")
+    .replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/−/g,"-").replace(/\./g,",");
+}
+/* identificador estable de una pregunta, calculado a partir de su texto:
+   así no hay que escribir ids a mano en contenido.js */
+function firma(q){
+  const s = q.enunciado + "|" + (q.respuesta || (q.opciones||[]).join("~"));
+  let h = 5381;
+  for(let i=0;i<s.length;i++){ h = ((h<<5)+h+s.charCodeAt(i))|0; }
+  return "q"+(h>>>0).toString(36);
+}
+function baraja(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function buscaAsig(id){ return CONTENIDO.asignaturas.find(a=>a.id===id); }
+function buscaTema(a,id){ return a.temas.find(t=>t.id===id); }
+
+/* reparte teoría y preguntas en dos bloques.
+   Si el contenido trae el campo `bloque`, manda ese campo.
+   Si no lo trae, se parte la lista por la mitad automáticamente. */
+function reparte(lista){
+  const conCampo = lista.some(x=>x.bloque);
+  if(conCampo) return [lista.filter(x=>(x.bloque||1)===1), lista.filter(x=>x.bloque===2)];
+  const m = Math.ceil(lista.length/2);
+  return [lista.slice(0,m), lista.slice(m)];
+}
+function bloquesDe(t){
+  const [t1,t2] = reparte(t.teoria);
+  const [p1,p2] = reparte(t.preguntas);
+  return [{teoria:t1, preguntas:p1}, {teoria:t2, preguntas:p2}];
+}
+function fallosDe(t){
+  const r = reg(t.id);
+  return t.preguntas.filter(q => r.fallos[firma(q)]);
+}
+function pctTema(t){
+  const r = reg(t.id);
+  const v = [r.tests[1], r.tests[2], r.examenes[1], r.examenes[2]].filter(x=>typeof x==="number");
+  return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
+}
+function pctAsig(a){
+  let s=0; a.temas.forEach(t=> s+=pctTema(t));
+  return a.temas.length ? Math.round(s/a.temas.length) : 0;
+}
+
+/* ================= sellos ================= */
+const TEXTO_SELLO = {
+  constancia: ["MUY BIEN", "sin parar"],
+  remontada:  ["REMONTADA", "la fallaste y la has sacado"],
+  bloque:     ["BLOQUE HECHO", "media etapa"],
+  tema:       ["TEMA COMPLETO", "de principio a fin"],
+  examen:     ["EXAMEN SUPERADO", "aprobado"]
+};
+function dar(tipo, detalle){
+  P.sellos.push({tipo:tipo, detalle:detalle||"", fecha:hoy()});
+  guardar();
+  V.premios = V.premios || [];
+  V.premios.push(tipo);
+}
+function sumarContador(){
+  P.contador = (P.contador||0) + 1;
+  if(P.contador % CADA_N === 0) dar("constancia");
+  guardar();
+}
+
+/* ================= navegación ================= */
+function ir(estado){ Object.assign(V, estado); pintar(); window.scrollTo(0,0); }
+
+/* ================= recorrido de un tema ================= */
+function recorrido(t){
+  const r = reg(t.id), B = bloquesDe(t), pasos = [];
+  [1,2].forEach(n=>{
+    const b = B[n-1];
+    if(b.teoria.length)    pasos.push({k:"teoria", b:n, tit:"Teoría · bloque "+n, sub:b.teoria.length+" tarjetas", ok:!!r.teoria[n]});
+    if(b.preguntas.length) pasos.push({k:"test",   b:n, tit:"Práctica · bloque "+n, sub:b.preguntas.length+" preguntas",
+                                        ok:typeof r.tests[n]==="number", marca:r.tests[n]});
+  });
+  return pasos;
+}
+function siguiente(t){
+  const p = recorrido(t).find(x=>!x.ok);
+  return p || null;
+}
+
+/* ================= vistas ================= */
+function vistaInicio(){
+  const total = CONTENIDO.asignaturas.reduce((n,a)=>n+a.temas.length,0);
+  const hechos = CONTENIDO.asignaturas.reduce((n,a)=>n+a.temas.filter(t=>pctTema(t)>0).length,0);
+  app.innerHTML =
+    '<div class="top"><div style="flex:1"><h1 style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--tinta-suave)">Estudia 2º ESO</h1></div></div>' +
+    '<p class="rotulo">Elige por dónde <em>empiezas hoy</em>.</p>' +
+    '<p class="entradilla">'+hechos+' de '+total+' temas empezados.</p>' +
+    '<div class="tira">' +
+      '<button data-v="sellos"><div class="n">'+P.sellos.length+'</div><div class="t">sellos ganados</div></button>' +
+      '<button data-v="sellos"><div class="n">'+P.racha.dias+'</div><div class="t">día'+(P.racha.dias===1?"":"s")+' seguidos</div></button>' +
+    '</div>' +
+    CONTENIDO.asignaturas.map(a=>{
+      const pct = pctAsig(a);
+      return '<button class="sep" style="--c:'+COLOR[a.id]+'" data-asig="'+a.id+'">' +
+        '<div class="sep-fila"><span class="sep-nom">'+esc(a.nombre)+'</span><span class="sep-pct">'+pct+'%</span></div>' +
+        '<div class="sep-meta">'+a.temas.length+' temas</div>' +
+        '<div class="barra"><i style="width:'+pct+'%"></i></div></button>';
+    }).join("");
+  app.querySelectorAll("[data-asig]").forEach(b=> b.onclick = ()=> ir({vista:"asignatura", asig:b.dataset.asig}));
+  app.querySelectorAll("[data-v]").forEach(b=> b.onclick = ()=> ir({vista:"sellos"}));
+  pie.innerHTML = "";
+}
+
+function vistaSellos(){
+  const cuenta = {};
+  P.sellos.forEach(s=> cuenta[s.tipo] = (cuenta[s.tipo]||0)+1);
+  const claves = Object.keys(cuenta);
+  app.innerHTML =
+    '<div class="top"><button class="volver" data-ir="inicio" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>Mis sellos</h1><p class="sub">'+P.sellos.length+' en total · '+P.racha.dias+' día'+(P.racha.dias===1?"":"s")+' seguidos</p></div></div>' +
+    (claves.length
+      ? '<div class="rejilla">' + claves.map(k=>
+          '<div class="mini">'+TEXTO_SELLO[k][0]+'<small>× '+cuenta[k]+'</small></div>').join("") + '</div>'
+      : '<div class="aviso">Todavía no hay ningún sello. Se ganan respondiendo preguntas, recuperando las falladas y terminando bloques y temas.</div>');
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"inicio"});
+  pie.innerHTML = "";
+}
+
+function vistaAsignatura(){
+  const a = buscaAsig(V.asig);
+  app.innerHTML =
+    '<div class="top"><button class="volver" data-ir="x" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>'+esc(a.nombre)+'</h1><p class="sub">'+pctAsig(a)+'% de media</p></div></div>' +
+    a.temas.map(t=>{
+      const pct = pctTema(t), nf = fallosDe(t).length;
+      return '<button class="tema" style="--c:'+COLOR[a.id]+'" data-tema="'+t.id+'">' +
+        '<div class="tema-fila"><span class="punto'+(pct>0?" hecho":"")+'"></span>' +
+        '<span class="tema-tit">'+esc(t.titulo)+'</span>' +
+        '<span class="tema-nota">'+(pct>0 ? pct+"%" + (nf? " · "+nf+" fallo"+(nf===1?"":"s") : "") : t.preguntas.length+" preg.")+'</span></div></button>';
+    }).join("");
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"inicio"});
+  app.querySelectorAll("[data-tema]").forEach(b=> b.onclick = ()=> ir({vista:"mapa", tema:b.dataset.tema}));
+  pie.innerHTML = "";
+}
+
+/* --------- mapa del tema: el centro de mando --------- */
+function vistaMapa(){
+  const a = buscaAsig(V.asig), t = buscaTema(a, V.tema);
+  const r = reg(t.id), pasos = recorrido(t), sig = siguiente(t);
+  const nf = fallosDe(t).length;
+  const listos = typeof r.tests[1]==="number" && typeof r.tests[2]==="number";
+  const B = bloquesDe(t);
+
+  let html =
+    '<div class="top"><button class="volver" data-ir="x" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>'+esc(t.titulo)+'</h1><p class="sub">'+esc(a.nombre)+' · '+pctTema(t)+'%</p></div></div>' +
+    '<div class="divisor">El recorrido</div>';
+
+  pasos.forEach((p,k)=>{
+    const actual = sig && sig.k===p.k && sig.b===p.b;
+    html += '<button class="paso'+(actual?" actual":"")+'" style="--c:'+COLOR[a.id]+'" data-paso="'+k+'">' +
+      '<span class="num'+(p.ok?" ok":"")+'">'+(p.ok?"✓":(k+1))+'</span>' +
+      '<span class="tx">'+p.tit+'<small>'+p.sub+'</small></span>' +
+      '<span class="marca2">'+(typeof p.marca==="number"? p.marca+"%" : "")+'</span></button>';
+  });
+
+  html += '<div class="divisor">Repaso y exámenes</div>';
+  html += '<button class="paso" data-rep="1" style="--c:'+COLOR[a.id]+'"'+(nf?"":" disabled")+'>' +
+    '<span class="num">↺</span><span class="tx">Repasar los fallos<small>'+
+    (nf? nf+" pregunta"+(nf===1?"":"s")+" pendiente"+(nf===1?"":"s") : "No hay fallos pendientes")+'</small></span></button>';
+
+  [1,2].forEach(n=>{
+    const m = r.examenes[n];
+    html += '<button class="paso" data-ex="'+n+'" style="--c:'+COLOR[a.id]+'"'+(listos?"":" disabled")+'>' +
+      '<span class="num'+(typeof m==="number"?" ok":"")+'">'+(typeof m==="number"?"✓":"E"+n)+'</span>' +
+      '<span class="tx">Examen · '+(n===1?"primera":"segunda")+' mitad<small>'+
+      (listos? B[n-1].preguntas.length+" preguntas seguidas, sin ayuda" : "Termina antes la práctica del bloque "+n)+'</small></span>' +
+      '<span class="marca2">'+(typeof m==="number"? m+"%" : "")+'</span></button>';
+  });
+
+  if(r.pruebas.length){
+    const med = Math.round(r.pruebas.reduce((x,y)=>x+y,0)/r.pruebas.length);
+    html += '<div class="aviso" style="margin-top:14px">Pruebas relámpago de este tema: <strong>' +
+            r.pruebas.length + '</strong> · media <strong>' + med + '%</strong></div>';
+  }
+  app.innerHTML = html;
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"asignatura"});
+  app.querySelectorAll("[data-paso]").forEach(b=> b.onclick = ()=>{
+    const p = pasos[Number(b.dataset.paso)];
+    if(p.k==="teoria") abrirTeoria(t, p.b); else abrirTest(t, p.b);
+  });
+  const rp = app.querySelector("[data-rep]");
+  if(nf) rp.onclick = ()=> abrirRepaso(t);
+  app.querySelectorAll("[data-ex]").forEach(b=>{ if(listos) b.onclick = ()=> abrirExamen(t, Number(b.dataset.ex)); });
+
+  pie.innerHTML = sig
+    ? '<div class="pie-in"><button class="btn" id="cont">Continuar por: '+(sig.k==="teoria"?"teoría":"práctica")+' '+sig.b+'</button></div>'
+    : (nf ? '<div class="pie-in"><button class="btn" id="cont">Repasar los '+nf+' fallo'+(nf===1?"":"s")+'</button></div>'
+          : '<div class="pie-in"><button class="btn" id="cont">Hacer el examen de la primera mitad</button></div>');
+  document.getElementById("cont").onclick = ()=>{
+    if(sig){ sig.k==="teoria" ? abrirTeoria(t, sig.b) : abrirTest(t, sig.b); }
+    else if(nf) abrirRepaso(t);
+    else abrirExamen(t, 1);
+  };
+}
+
+/* --------- teoría --------- */
+function abrirTeoria(t, b){ ir({vista:"teoria", bloque:b, i:0}); }
+
+function vistaTeoria(){
+  const a = buscaAsig(V.asig), t = buscaTema(a, V.tema);
+  const cartas = bloquesDe(t)[V.bloque-1].teoria;
+  const c = cartas[V.i];
+  app.innerHTML =
+    '<div class="top"><button class="volver" data-ir="x" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>'+esc(t.titulo)+'</h1><p class="sub">Teoría · bloque '+V.bloque+'</p></div></div>' +
+    '<div class="carta" style="--c:'+COLOR[a.id]+'"><span class="etiqueta">'+(ETIQ[c.tipo]||c.tipo)+'</span>' +
+    '<h3>'+esc(c.titulo)+'</h3><div class="cuerpo">'+formato(c.texto)+'</div></div>';
+
+  pie.innerHTML = '<div class="pie-in" style="flex-direction:column;align-items:stretch">' +
+    '<div class="contador">'+(V.i+1)+' / '+cartas.length+'</div><div style="display:flex;gap:9px">' +
+    '<button class="btn hueco" id="atras"'+(V.i===0?" disabled":"")+'>←</button>' +
+    '<button class="btn" id="sig">'+(V.i===cartas.length-1 ? "Empezar la práctica" : "Siguiente")+'</button></div></div>';
+
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"mapa"});
+  document.getElementById("atras").onclick = ()=>{ if(V.i>0) ir({i:V.i-1}); };
+  document.getElementById("sig").onclick = ()=>{
+    if(V.i < cartas.length-1) return ir({i:V.i+1});
+    const r = reg(t.id); r.teoria[V.bloque] = true; guardar();
+    abrirTest(t, V.bloque);
+  };
+}
+
+/* --------- sesión de preguntas (test / repaso / examen) --------- */
+function abrirTest(t, b){
+  const qs = bloquesDe(t)[b-1].preguntas;
+  ir({vista:"sesion", modo:"test", bloque:b, desdePrueba:0, pruebaPendiente:false, cola:baraja(qs), vueltas:{}, i:0,
+      marcador:[], resuelta:false, premios:[], guardado:false});
+}
+function abrirRepaso(t){
+  ir({vista:"sesion", modo:"repaso", bloque:0, desdePrueba:0, pruebaPendiente:false, cola:baraja(fallosDe(t)), vueltas:{}, i:0,
+      marcador:[], resuelta:false, premios:[], guardado:false});
+}
+function abrirExamen(t, b){
+  const qs = bloquesDe(t)[b-1].preguntas;
+  ir({vista:"sesion", modo:"examen", bloque:b, desdePrueba:0, pruebaPendiente:false, cola:baraja(qs), vueltas:{}, i:0,
+      marcador:[], resuelta:false, premios:[], guardado:false});
+}
+
+/* La prueba relámpago interrumpe la práctica cada PRUEBA_CADA preguntas.
+   Solo usa preguntas del tema en curso que ya se hayan visto, dando prioridad
+   a las falladas. Al terminar, se vuelve exactamente donde se estaba. */
+function abrirPrueba(t){
+  const antes = Object.assign({}, V);
+  delete antes.pausa;
+  antes.i = V.i + 1; antes.resuelta = false; antes.desdePrueba = 0; antes.pruebaPendiente = false;
+  antes.vista = "sesion";   // se vuelve SIEMPRE a la práctica, nunca a la pantalla de sello
+  antes.premios = [];
+  const r = reg(t.id);
+  const vistas = t.preguntas.filter(q => r.vistas[firma(q)]);
+  const fall = baraja(vistas.filter(q => r.fallos[firma(q)]));
+  const resto = baraja(vistas.filter(q => !r.fallos[firma(q)]));
+  const sel = fall.concat(resto).slice(0, PRUEBA_N);
+  ir({vista:"sesion", modo:"prueba", bloque:0, cola:baraja(sel), vueltas:{}, i:0,
+      marcador:[], resuelta:false, premios:[], guardado:false,
+      desdePrueba:0, pruebaPendiente:false, pausa:antes});
+}
+function reanudar(){
+  const p = V.pausa;
+  if(!p) return ir({vista:"mapa", guardado:false});
+  V = Object.assign({}, p);
+  pintar(); window.scrollTo(0,0);
+}
+/* único punto por el que se avanza tras responder: primero los sellos,
+   después la prueba si toca, y si no la siguiente pregunta */
+function continuar(t){
+  if(V.premios && V.premios.length) return ir({vista:"premio"});
+  if(V.pruebaPendiente){ V.pruebaPendiente = false; return abrirPrueba(t); }
+  ir({vista:"sesion", i:V.i+1, resuelta:false});
+}
+
+function tituloSesion(){
+  if(V.modo==="examen") return "Examen · "+(V.bloque===1?"primera":"segunda")+" mitad";
+  if(V.modo==="repaso") return "Repaso de fallos";
+  if(V.modo==="prueba") return "Prueba relámpago";
+  return "Práctica · bloque "+V.bloque;
+}
+
+function vistaSesion(){
+  const a = buscaAsig(V.asig), t = buscaTema(a, V.tema);
+  if(V.i >= V.cola.length) return vistaResultado(a, t);
+  const q = V.cola[V.i], f = firma(q), esRe = V.vueltas[f] > 0;
+
+  let campo;
+  if(q.tipo === "escribe"){
+    campo = '<input class="resp" id="txt" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe la respuesta">';
+  }else{
+    campo = q.opciones.map((o,k)=>'<button class="opcion" data-op="'+k+'">'+esc(o)+'</button>').join("");
+  }
+
+  app.innerHTML =
+    '<div class="top"><button class="volver" data-ir="x" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>'+esc(t.titulo)+'</h1><p class="sub">'+tituloSesion()+'</p></div></div>' +
+    '<div class="contador" style="text-align:left;margin-bottom:12px">Pregunta '+(V.i+1)+' de '+V.cola.length+'</div>' +
+    (esRe ? '<div class="reintento">↺ Segunda oportunidad</div>' : '') +
+    '<p class="enunciado">'+formato(q.enunciado)+'</p><div id="campo">'+campo+'</div><div id="fb"></div>';
+
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"mapa"});
+
+  if(q.tipo === "escribe"){
+    pie.innerHTML = '<div class="pie-in"><button class="btn" id="acc">Comprobar</button></div>';
+    const txt = document.getElementById("txt");
+    document.getElementById("acc").onclick = ()=> corrige(t, q, txt.value);
+    txt.addEventListener("keydown", e=>{ if(e.key==="Enter") corrige(t, q, txt.value); });
+  }else{
+    pie.innerHTML = '<div class="pie-in"><button class="btn" disabled>Elige una respuesta</button></div>';
+    app.querySelectorAll("[data-op]").forEach(b=> b.onclick = ()=> corrige(t, q, Number(b.dataset.op)));
+  }
+}
+
+function corrige(t, q, valor){
+  if(V.resuelta) return;
+  const f = firma(q), r = reg(t.id);
+  const esRe = V.vueltas[f] > 0;
+  let acierto;
+
+  if(q.tipo === "escribe"){
+    const dado = normaliza(valor);
+    if(!dado) return;
+    acierto = [q.respuesta].concat(q.alternativas||[]).map(normaliza).includes(dado);
+    const inp = document.getElementById("txt");
+    inp.disabled = true;
+    inp.style.borderColor = acierto ? "var(--bien)" : "var(--mal)";
+  }else{
+    acierto = (valor === q.correcta);
+    app.querySelectorAll("[data-op]").forEach(b=>{
+      const k = Number(b.dataset.op); b.disabled = true;
+      if(k === q.correcta) b.classList.add("ok");
+      else if(k === valor) b.classList.add("ko");
+    });
+  }
+
+  V.resuelta = true;
+  V.vueltas[f] = (V.vueltas[f]||0) + 1;
+  if(!esRe) V.marcador.push(acierto);      // la nota solo cuenta el primer intento
+  r.vistas[f] = 1;                         // queda disponible para las pruebas relámpago
+  sumarContador();
+  if(V.modo === "test" && !esRe){   // los reintentos no cuentan: no son materia nueva
+    V.desdePrueba = (V.desdePrueba||0) + 1;
+    const yaVistas = t.preguntas.filter(q => r.vistas[firma(q)]).length;
+    if(V.desdePrueba >= PRUEBA_CADA && yaVistas >= PRUEBA_N){
+      V.desdePrueba = 0; V.pruebaPendiente = true;
+    }
+  }
+
+  if(acierto){
+    if(r.fallos[f]){ delete r.fallos[f]; dar("remontada"); }   // la tenía pendiente y la ha sacado
+    else if(esRe) dar("remontada");
+  }else{
+    if(V.modo === "examen" || V.modo === "prueba"){
+      r.fallos[f] = 1;                        // ni en examen ni en prueba hay segunda vuelta
+    }else if(V.vueltas[f] === 1){
+      V.cola.push(q);                                           // vuelve a salir una vez más
+    }else{
+      r.fallos[f] = 1;                                          // falló dos veces: al repaso
+    }
+  }
+  guardar();
+
+  const extra = (!acierto && q.tipo==="escribe") ? "Era: "+esc(q.respuesta)+". " : "";
+  document.getElementById("fb").innerHTML =
+    '<div class="feedback '+(acierto?"bien":"mal")+'"><b>'+(acierto?"Correcto":"No es eso")+'</b>' +
+    extra + formato(q.explicacion) + '</div>';
+
+  const ultima = (V.i === V.cola.length-1);
+  pie.innerHTML = '<div class="pie-in"><button class="btn" id="acc">'+(ultima?"Ver resultado":"Siguiente")+'</button></div>';
+  document.getElementById("acc").onclick = ()=> continuar(t);
+  const fb=document.getElementById("fb");
+  if(fb && fb.scrollIntoView) fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* --------- premio --------- */
+function vistaPremio(){
+  if(!V.premios || !V.premios.length) return ir({vista:"sesion"});
+  const tipo = V.premios.shift();
+  const [txt, sub] = TEXTO_SELLO[tipo];
+  app.innerHTML = '<div class="premio"><div class="sello">'+txt+'<small>'+sub+'</small></div>' +
+    '<p class="entradilla" style="margin-top:26px">Llevas '+P.sellos.length+' sello'+(P.sellos.length===1?"":"s")+'.</p></div>';
+  pie.innerHTML = '<div class="pie-in"><button class="btn" id="acc">Seguir</button></div>';
+  const a2 = buscaAsig(V.asig), t2 = buscaTema(a2, V.tema);
+  document.getElementById("acc").onclick = ()=> continuar(t2);
+}
+
+/* --------- resultado --------- */
+function vistaResultado(a, t){
+  const bien = V.marcador.filter(Boolean).length, tot = V.marcador.length || 1;
+  const pct = Math.round(bien/tot*100);
+  const r = reg(t.id);
+
+  if(!V.guardado){
+    V.guardado = true;
+    if(V.modo === "test"){
+      r.tests[V.bloque] = Math.max(r.tests[V.bloque]||0, pct);
+      dar("bloque");
+      if(typeof r.tests[1]==="number" && typeof r.tests[2]==="number" && !r._temaSellado){
+        r._temaSellado = true; dar("tema");
+      }
+    }else if(V.modo === "prueba"){
+      r.pruebas.push(pct);
+    }else if(V.modo === "examen"){
+      r.examenes[V.bloque] = Math.max(r.examenes[V.bloque]||0, pct);
+      if(pct >= 50) dar("examen");
+    }
+    guardar();
+  }
+
+  let nota;
+  if(pct===100) nota = "Pleno. Esto lo tienes.";
+  else if(pct>=80) nota = "Muy bien. Solo quedan detalles.";
+  else if(pct>=50) nota = "Aprobado justo. Los fallos están guardados para repasarlos.";
+  else nota = "Toca volver a la teoría antes de repetir.";
+
+  const nf = fallosDe(t).length;
+  app.innerHTML =
+    '<div class="top"><button class="volver" data-ir="x" aria-label="Volver">←</button>' +
+    '<div style="flex:1"><h1>'+esc(t.titulo)+'</h1><p class="sub">'+tituloSesion()+'</p></div></div>' +
+    '<div class="marca" style="color:'+COLOR[a.id]+'">'+bien+'<span>/'+tot+'</span></div>' +
+    '<p class="entradilla" style="margin-top:6px">'+nota+'</p>' +
+    '<div class="puntos">'+V.marcador.map(x=>'<i class="'+(x?"":"no")+'"></i>').join("")+'</div>' +
+    '<div class="aviso">'+(nf? 'Tienes <strong>'+nf+'</strong> pregunta'+(nf===1?"":"s")+' guardada'+(nf===1?"":"s")+' en el repaso de este tema.' : 'No te queda ningún fallo pendiente en este tema.')+'</div>';
+
+  if(V.modo === "prueba"){
+    pie.innerHTML = '<div class="pie-in"><button class="btn" id="mapa">Seguir donde estaba</button></div>';
+    app.querySelector("[data-ir]").onclick = ()=> reanudar();
+    document.getElementById("mapa").onclick = ()=> reanudar();
+    return;
+  }
+  pie.innerHTML = '<div class="pie-in">' +
+    '<button class="btn hueco" id="rep" style="flex:0 0 auto;padding:0 16px">Repetir</button>' +
+    '<button class="btn" id="mapa">Volver al tema</button></div>';
+  app.querySelector("[data-ir]").onclick = ()=> ir({vista:"mapa", guardado:false});
+  document.getElementById("mapa").onclick = ()=> ir({vista:"mapa", guardado:false});
+  document.getElementById("rep").onclick = ()=>{
+    V.guardado = false;
+    if(V.modo==="examen") abrirExamen(t, V.bloque);
+    else if(V.modo==="repaso") abrirRepaso(t);
+    else abrirTest(t, V.bloque);
+  };
+}
+
+/* ================= arranque ================= */
+function pintar(){
+  const a = V.asig ? buscaAsig(V.asig) : null;
+  const t = (a && V.tema) ? buscaTema(a, V.tema) : null;
+  switch(V.vista){
+    case "asignatura": return vistaAsignatura();
+    case "mapa":       return vistaMapa();
+    case "teoria":     return vistaTeoria();
+    case "sesion":     return vistaSesion();
+    case "premio":     return vistaPremio();
+    case "sellos":     return vistaSellos();
+    default:           return vistaInicio();
+  }
+}
+
+if(typeof CONTENIDO === "undefined"){
+  app.innerHTML = '<div class="top"><h1>Falta el contenido</h1></div>' +
+    '<div class="aviso">No se ha podido cargar <strong>contenido.js</strong>. Comprueba que está en la misma carpeta ' +
+    'y que no tiene errores de escritura: una coma de más o unas comillas sin cerrar bastan para romperlo.</div>';
+}else{
+  cargar();
+  V = {vista:"inicio"};
+  pintar();
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  }
+}
+})();
+</script>
+</body>
+</html>
